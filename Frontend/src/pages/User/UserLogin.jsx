@@ -1,21 +1,39 @@
+import axios from "axios";
 import React, { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 function UserLogin() {
+  const navigate = useNavigate();
   const [formData, setfromData] = useState({
     email: "",
     password: "",
   });
-  const handleChange = (e) => {
+  const handleChange = async (e) => {
     setfromData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(formData);
+
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BACKEND_URL}/auth/login`,
+        formData,
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (res.status == 201) {
+        localStorage.setItem("token", res.data.token);
+        navigate("/home");
+      }
+    } catch (err) {
+      console.error("Error submitting form:", err);
+    }
     setfromData({
       email: "",
       password: "",

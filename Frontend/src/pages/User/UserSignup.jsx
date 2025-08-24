@@ -1,13 +1,16 @@
 import React, { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import axios from "axios";
 
-function CaptainSignup() {
+function UserSignup() {
+  const navigate = useNavigate();
   const [formData, setfromData] = useState({
     email: "",
     password: "",
     FirstName: "",
     LastName: "",
   });
+  const [msg, setmsg] = useState("");
   const [userData, setUserData] = useState({});
   const handleChange = (e) => {
     setfromData({
@@ -16,16 +19,33 @@ function CaptainSignup() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setUserData({
+    const user = {
       FullName: {
         FirstName: formData.FirstName,
         LastName: formData.LastName,
       },
       email: formData.email,
       password: formData.password,
-    });
+    };
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BACKEND_URL}/auth/register`,
+        user,
+        {
+          withCredentials: true,
+        }
+      );
+      console.log(res.data.status);
+      console.log(res.data.message);
+      setmsg(res.data.message);
+      if (res.data.status !== 400) {
+        navigate("/login");
+      }
+    } catch (err) {
+      console.error("Error submitting form:", err);
+    }
 
     setfromData({
       email: "",
@@ -90,10 +110,11 @@ function CaptainSignup() {
             placeholder="password"
             onChange={handleChange}
           />
+          <p className="text-red-500 text-center mb-4">{msg}</p>
           <input
             className="bg-black text-white px-4 py-3 rounded text-lg font-semibold w-full mb-2"
             type="submit"
-            value={"Register"}
+            value={"Create account"}
           />
         </form>
         <p className="text-center ">
@@ -108,11 +129,11 @@ function CaptainSignup() {
           to={"/Captain-register"}
           className="inline-block text-white font-semibold text-center bg-[#418951] px-4 py-3 rounded text-lg  w-full mb-4"
         >
-          sign in as a captain
+          sign up as a captain
         </Link>
       </div>
     </div>
   );
 }
 
-export default CaptainSignup;
+export default UserSignup;

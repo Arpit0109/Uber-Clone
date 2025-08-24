@@ -1,14 +1,12 @@
-import React, { createContext } from "react";
+import React, { createContext, useRef } from "react";
 
 export const UserDataContect = createContext();
 
 function UserContext({ children }) {
   return (
-    <div>
-      <UserDataContect.Provider>
-        {children}
-      </UserDataContect.Provider>
-    </div>
+    <UserDataContect.Provider >
+      {children}
+    </UserDataContect.Provider>
   );
 }
 

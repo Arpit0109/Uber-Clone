@@ -12,29 +12,38 @@ router.post("/register", async (req, res) => {
     const { FullName, email, password } = req.body;
 
     if (!FullName.FirstName || !email || !password) {
-      return res.status(400).json({ message: "All filed are required" });
+      return res
+        .status(200)
+        .json({ message: "All filed are required", status: 400 });
     }
     if (!validator.isEmail(email || "")) {
-      return res.status(400).json({ message: "Email not vaild" });
+      return res.status(200).json({ message: "Email not vaild", status: 400 });
     }
     if (!validator.isLength(password || "", { min: 6 })) {
-      return res
-        .status(400)
-        .json({ message: "Password must be at least 6 characters long" });
+      return res.status(200).json({
+        message: "Password must be at least 6 characters long",
+        status: 400,
+      });
     }
 
     const existingUser = await userModel.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
+      return res
+        .status(200)
+        .json({ message: "User already exists", status: 400 });
     }
 
     bcrypt.genSalt(10, function (err, salt) {
       if (err)
-        return res.status(500).json({ message: "Error generating salt" });
+        return res
+          .status(200)
+          .json({ message: "Error generating salt", status: 400 });
 
       bcrypt.hash(password, salt, async function (err, hash) {
         if (err)
-          return res.status(500).json({ message: "Error hashing password" });
+          return res
+            .status(200)
+            .json({ message: "Error hashing password", status: 400 });
 
         try {
           await userModel.create({
@@ -67,17 +76,17 @@ router.post("/login", async (req, res) => {
     if (user) {
       bcrypt.compare(password, user.password, function (err, result) {
         if (result) {
-          let token = jwt.sign({ email }, "shhhhhh");
+          let token = jwt.sign({ email }, process.env.USER_JWT_SECRET);
           res.cookie("token", token);
-          return res.status(201).json({ message: "user Login" });
+          return res.status(201).json({ message: "user Login", token: token });
         } else {
           console.log(err);
 
-          return res.status(401).json({ message: "Something went wrong" });
+          return res.status(200).json({ message: "Something went wrong" });
         }
       });
     } else {
-      return res.status(401).json({ message: "Something went wrong" });
+      return res.status(200).json({ message: "Something went wrong" });
     }
   } catch (err) {
     return res.status(401).json({ message: err.message });
@@ -86,7 +95,7 @@ router.post("/login", async (req, res) => {
 
 router.get("/logout", (req, res) => {
   res.cookie("token", "");
-  return res.status(401).json({ message: "cookies remove" });
+  return res.status(200).json({ message: "cookies remove" });
 });
 
 module.exports = router;

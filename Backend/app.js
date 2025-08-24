@@ -5,16 +5,28 @@ const authRoute = require("./routes/authRoute");
 const captianRouter = require("./routes/captianAuthRouter");
 const userRouter = require("./routes/user");
 const cookieParser = require("cookie-parser");
+const cors = require("cors");
+const mapRouter = require("./routes/mapRouter");
+const rideRouter = require("./routes/rideRouter");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 
 const port = process.env.PORT || 3000;
 
 app.use("/auth", authRoute);
 app.use("/users", userRouter);
 app.use("/captian", captianRouter);
+app.use("/map", mapRouter);
+app.use("/rides", rideRouter);
 
 app.listen(port, () => {
   console.log(`Server Running on Port http://localhost:${port}`);

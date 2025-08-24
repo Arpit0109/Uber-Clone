@@ -1,18 +1,31 @@
-const { jwt } = require("jsonwebtoken");
+const jwt = require("jsonwebtoken");
 const userModel = require("../models/userModel");
 const captainModel = require("../models/captainModel");
 
 async function IsLoggedIn(req, res, next) {
-  if (!req.cookies.token) {
-    return res.status(401).json({ message: "Unauthorize" });
-  }
   try {
-    var decoded = jwt.verify(req.cookies.token, "shhhhh");
-    let user = await userModel.findOne({ email: decoded.email });
+    let token = null;
+
+    if (req.cookies?.token) {
+      token = req.cookies.token;
+    }
+
+    if (!token) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const decoded = jwt.verify(token, process.env.USER_JWT_SECRET);
+
+    const user = await userModel.findOne({ email: decoded.email });
+
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+
     req.user = user;
-    return next();
+    next();
   } catch (err) {
-    return res.status(401).json({ message: "Unauthorize" });
+    return res.status(401).json({ message: "Unauthorized" });
   }
 }
 
@@ -21,7 +34,7 @@ async function IsLoggedInCaptian(req, res, next) {
     return res.status(401).json({ message: "Unauthorize" });
   }
   try {
-    let decoded = jwt.verify(req.cookies.token, "shhhhhh");
+    const decoded = jwt.verify(token, process.env.CAPTAIN_JWT_SECRET);
     let captian = await captainModel.findOne({ email: decoded.email });
     req.captian = captian;
     return next();

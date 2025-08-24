@@ -11,6 +11,10 @@ router.post("/register", async (req, res) => {
   try {
     const { FullName, email, password, vehicle } = req.body;
 
+    if (!vehicle) {
+      return res.status(200).json({ message: "add vehicle" });
+    }
+
     if (
       !FullName.FirstName ||
       !email ||
@@ -20,30 +24,30 @@ router.post("/register", async (req, res) => {
       !vehicle.vehicleType ||
       !vehicle.capacity
     ) {
-      return res.status(400).json({ message: "All filed are required" });
+      return res.status(200).json({ message: "All filed are required" });
     }
     if (!validator.isEmail(email || "")) {
-      return res.status(400).json({ message: "Email not vaild" });
+      return res.status(200).json({ message: "Email not vaild" });
     }
     if (!validator.isLength(password || "", { min: 6 })) {
       return res
-        .status(400)
+        .status(200)
         .json({ message: "Password must be at least 6 characters long" });
     }
     if (!validator.isLength(vehicle.plate || "", { min: 3 })) {
-      return res.status(400).json({
+      return res.status(200).json({
         message: "vechicle plate  must be at least 3 characters long",
       });
     }
     if (
       !validator.isIn(vehicle.vehicleType || "", ["car", "motorcycle", "auto"])
     ) {
-      return res.status(400).json({ message: "Invalid vehicle" });
+      return res.status(200).json({ message: "Invalid vehicle" });
     }
 
     const existingCaptian = await captianModel.findOne({ email });
     if (existingCaptian) {
-      return res.status(400).json({ message: "Captian already exists" });
+      return res.status(200).json({ message: "Captian already exists" });
     }
 
     bcrypt.genSalt(10, function (err, salt) {
@@ -89,11 +93,11 @@ router.post("/login", async (req, res) => {
   let { email, password } = req.body;
 
   if (!validator.isEmail(email || "")) {
-    return res.status(400).json({ message: "Email not vaild" });
+    return res.status(200).json({ message: "Email not vaild" });
   }
   if (!validator.isLength(password || "", { min: 6 })) {
     return res
-      .status(400)
+      .status(200)
       .json({ message: "Password must be at least 6 characters long" });
   }
 
@@ -103,17 +107,22 @@ router.post("/login", async (req, res) => {
     if (Captian) {
       bcrypt.compare(password, Captian.password, function (err, result) {
         if (result) {
-          let token = jwt.sign({ email }, "shhhhh");
-          res.cookie("token", token);
-          return res.status(201).json({ message: "Captian Login" });
+          let captainToken = jwt.sign(
+            { email },
+            process.env.CAPTAIN_JWT_SECRET
+          );
+          res.cookie("captainToken", captainToken);
+          return res
+            .status(201)
+            .json({ message: "Captian Login", captainToken: captainToken });
         } else {
           console.log(err);
 
-          return res.status(401).json({ message: "Something went wrong" });
+          return res.status(200).json({ message: "Something went wrong" });
         }
       });
     } else {
-      return res.status(401).json({ message: "Something went wrong" });
+      return res.status(200).json({ message: "Something went wrong" });
     }
   } catch (err) {
     return res.status(401).json({ message: err.message });
@@ -121,8 +130,8 @@ router.post("/login", async (req, res) => {
 });
 
 router.get("/logout", (req, res) => {
-  res.cookie("token", "");
-  return res.status(401).json({ message: "cookies remove" });
+  res.cookie("captainToken", "");
+  return res.status(200).json({ message: "cookies remove" });
 });
 
 module.exports = router;
