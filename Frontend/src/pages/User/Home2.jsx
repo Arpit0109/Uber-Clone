@@ -22,6 +22,8 @@ function Home2() {
   });
   const [PickUpSeggestion, setPickUpSeggestion] = useState([]);
   const [destinationSuggestions, setdestinationSuggestions] = useState([]);
+  const [fare, setfare] = useState({});
+  const [vehicleType, setvehicleType] = useState(null);
   const [ActiveFild, setActiveFild] = useState(null);
 
   const vehiclePanelRef = useRef(null);
@@ -34,7 +36,7 @@ function Home2() {
   useGSAP(() => {
     if (panelOpen) {
       gsap.to(panelRef.current, {
-        height: "70%",
+        height: "65%",
         padding: 24,
       });
       gsap.to(closeRef.current, {
@@ -104,15 +106,13 @@ function Home2() {
       ...formData,
       [e.target.name]: e.target.value,
     });
-    console.log(formData);
   };
   const SubmitHandler = (e) => {
     e.preventDefault();
-    console.log(formData);
-    setformData({
-      pickup: "",
-      drop: "",
-    });
+    // setformData({
+    //   pickup: "",
+    //   drop: "",
+    // });
   };
 
   const handlePickUpChange = async (e) => {
@@ -145,11 +145,45 @@ function Home2() {
     }
   };
 
+  const findTrip = async () => {
+    console.log(formData);
+    try {
+      const res = await axios.get(
+        `${import.meta.env.VITE_BACKEND_URL}/rides/get-fare`,
+        {
+          params: { pickup: formData.pickup, drop: formData.drop },
+          withCredentials: true,
+        }
+      );
+      setfare(res.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const createRide = async () => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BACKEND_URL}/rides/create`,
+        {
+          pickup: formData.pickup,
+          destination: formData.drop,
+          vehicleType: vehicleType,
+        },
+        { withCredentials: true }
+      );
+
+      console.log(res.data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   return (
     <div
       className="h-screen w-full"
       onClick={(e) => {
-        setvehiclePanel(false);
+        // setvehiclePanel(false);
       }}
     >
       <img
@@ -165,7 +199,7 @@ function Home2() {
         />
       </div>
       <div className="h-screen absolute top-0 flex flex-col justify-end">
-        <div className="p-5 bg-white h-[30%] relative">
+        <div className="p-5 bg-white h-[35%] relative">
           <i
             className="fa-solid fa-chevron-down text-2xl absolute right-6 top-6 opacity-0"
             ref={closeRef}
@@ -189,8 +223,8 @@ function Home2() {
               onChange={(e) => {
                 handleChange(e);
                 handlePickUpChange();
-
                 setPanelOpen(true);
+                setdestinationSuggestions([]);
               }}
               value={formData.pickup}
               required
@@ -204,9 +238,28 @@ function Home2() {
                 handleChange(e);
                 setPanelOpen(true);
                 handledestinationChange();
+                setPickUpSeggestion([]);
               }}
               value={formData.drop}
               required
+            />
+            <input
+              type="submit"
+              className=" bg-black w-full text-xl text-white font-semibold mt-4 p-2 rounded-md"
+              value="Find Trip"
+              onClick={(e) => {
+                e.stopPropagation();
+
+                if (
+                  Object.keys(formData.pickup).length > 0 &&
+                  Object.keys(formData.pickup).length > 0
+                ) {
+                  findTrip();
+
+                  setvehiclePanel(true);
+                  setPanelOpen(false);
+                }
+              }}
             />
           </form>
         </div>
@@ -218,13 +271,19 @@ function Home2() {
             setPickUpSeggestion={setPickUpSeggestion}
             destinationSuggestions={destinationSuggestions}
             setdestinationSuggestions={setdestinationSuggestions}
+            setformData={setformData}
           />
         </div>
         <div
           ref={vehiclePanelRef}
           className=" fixed bottom-0 z-10 bg-white w-full px-3 py-6 translate-y-full "
         >
-          <ChooseVehicle setConfirmRidePanel={setConfirmRidePanel} />
+          <ChooseVehicle
+            setConfirmRidePanel={setConfirmRidePanel}
+            fare={fare}
+            setvehicleType={setvehicleType}
+            vehicleType={vehicleType}
+          />
         </div>
         <div
           ref={ConfirmRidePanelRef}
@@ -234,13 +293,21 @@ function Home2() {
             setVehicleFound={setVehicleFound}
             setvehiclePanel={setvehiclePanel}
             setConfirmRidePanel={setConfirmRidePanel}
+            createRide={createRide}
+            formData={formData}
+            vehicleType={vehicleType}
+            fare={fare}
           />
         </div>
         <div
           ref={vehicleFoundRef}
           className=" fixed bottom-0 z-10 bg-white w-full px-3 py-6 translate-y-full "
         >
-          <LookingForDriver />
+          <LookingForDriver
+            formData={formData}
+            vehicleType={vehicleType}
+            fare={fare}
+          />
         </div>
         <div
           ref={WaitingForDriverRef}

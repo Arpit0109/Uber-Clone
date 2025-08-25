@@ -7,33 +7,31 @@ function LocationSearchpanel({
   setPickUpSeggestion,
   destinationSuggestions,
   setdestinationSuggestions,
+  setformData,
 }) {
-  const Localtion = [
-    "24B,near kapurs cafe,sheriyancec coading school",
-    "20C,near kapurs cafe,sheriyancec coading school",
-    "18A,near kapurs cafe,sheriyancec coading school",
-    "16E,near kapurs cafe,sheriyancec coading school",
-  ];
   return (
     <div>
       {(destinationSuggestions.length
         ? destinationSuggestions
         : PickUpSeggestion
       ).map((suggestion) => {
-        console.log(destinationSuggestions);
-
         return (
           <div
             onClick={(e) => {
               e.stopPropagation();
-              setvehiclePanel(true);
-              setPanelOpen(false);
-              setPickUpSeggestion([]);
+              // setvehiclePanel(true);
+              // setPanelOpen(false);
               if (destinationSuggestions.length) {
-                setPickUpSeggestion([]);
+                setformData((prev) => ({
+                  ...prev,
+                  drop: suggestion.description,
+                }));
               }
               if (PickUpSeggestion.length) {
-                setdestinationSuggestions([]);
+                setformData((prev) => ({
+                  ...prev,
+                  pickup: suggestion.description,
+                }));
               }
             }}
             className="flex items-start w-auto  h-auto justify-start gap-4 mb-6 active:border-black -2 p-3 border-2 border-gray-100 rounded-2xl"

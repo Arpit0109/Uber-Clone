@@ -5,6 +5,10 @@ function ConfirmVehicle({
   setVehicleFound,
   setvehiclePanel,
   setConfirmRidePanel,
+  createRide,
+  formData,
+  fare,
+  vehicleType,
 }) {
   return (
     <div>
@@ -20,24 +24,20 @@ function ConfirmVehicle({
             <i className="fa-solid fa-location-dot text-lg"></i>
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
-              <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
-              </p>
+              <p className="text-sm mt-1 text-gray-600">{formData.pickup}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 border-b-2">
             <i className="fa-solid fa-location-pin text-lg"></i>
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
-              <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
-              </p>
+              <p className="text-sm mt-1 text-gray-600">{formData.drop}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 ">
             <i className="fa-solid fa-wallet text-lg"></i>
             <div>
-              <h3 className="text-lg font-semibold">$192</h3>
+              <h3 className="text-lg font-semibold">₹{fare[vehicleType]}</h3>
               <p className="text-sm mt-1 text-gray-600">cash cash</p>
             </div>
           </div>
@@ -48,6 +48,7 @@ function ConfirmVehicle({
               setVehicleFound(true);
               setvehiclePanel(false);
               setConfirmRidePanel(false);
+              createRide();
             }}
             className="w-full block bg-green-600  text-white font-semibold p-2 rounded-full"
           >

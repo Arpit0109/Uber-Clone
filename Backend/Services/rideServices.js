@@ -23,13 +23,21 @@ async function getFare(pickup, destination) {
   const duration = hours > 0 ? `${hours} hr ${minutes} min` : `${minutes} min`;
 
   const fare = {
-    auto:
-      baseFare.auto + distanceKm * perKmRate.auto + timeMin * perMinRate.auto,
-    car: baseFare.car + distanceKm * perKmRate.car + timeMin * perMinRate.car,
-    motorcycle:
+    auto: (
+      baseFare.auto +
+      distanceKm * perKmRate.auto +
+      timeMin * perMinRate.auto
+    ).toFixed(2),
+    car: (
+      baseFare.car +
+      distanceKm * perKmRate.car +
+      timeMin * perMinRate.car
+    ).toFixed(2),
+    motorcycle: (
       baseFare.motorcycle +
       distanceKm * perKmRate.motorcycle +
-      timeMin * perMinRate.motorcycle,
+      timeMin * perMinRate.motorcycle
+    ).toFixed(2),
   };
 
   return { fare, distanceKm, duration };

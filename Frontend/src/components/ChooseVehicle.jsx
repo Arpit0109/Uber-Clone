@@ -1,6 +1,10 @@
 import React, { useContext } from "react";
 
-export default function ChooseVehicle({ setConfirmRidePanel }) {
+export default function ChooseVehicle({
+  setConfirmRidePanel,
+  fare,
+  setvehicleType,
+}) {
   return (
     <>
       <h3 className="text-2xl font-semibold mb-5">Choose a vehicle</h3>
@@ -8,6 +12,7 @@ export default function ChooseVehicle({ setConfirmRidePanel }) {
         onClick={(e) => {
           e.stopPropagation();
           setConfirmRidePanel(true);
+          setvehicleType("car");
         }}
         className="flex active:border-2  bg-gray-100 rounded-xl items-center p-3 mb-2"
       >
@@ -28,12 +33,15 @@ export default function ChooseVehicle({ setConfirmRidePanel }) {
             Afforadble,compartable
           </p>
         </div>
-        <h2 className="text-lg font-semibold">$120.30</h2>
+        <h2 className="text-lg font-semibold">
+          ₹{`${fare.car == {} ? "loading.." : fare.car}`}
+        </h2>
       </div>
       <div
         onClick={(e) => {
           e.stopPropagation();
           setConfirmRidePanel(true);
+          setvehicleType("motorcycle");
         }}
         className="flex active:border-2  bg-gray-100 rounded-xl items-center justify-between p-3 mb-2"
       >
@@ -54,12 +62,15 @@ export default function ChooseVehicle({ setConfirmRidePanel }) {
             Afforadble,compartable
           </p>
         </div>
-        <h2 className="text-lg font-semibold">$65.30</h2>
+        <h2 className="text-lg font-semibold">
+          ₹{`${fare.motorcycle == {} ? "loading.." : fare.motorcycle}`}
+        </h2>
       </div>
       <div
         onClick={(e) => {
           e.stopPropagation();
           setConfirmRidePanel(true);
+          setvehicleType("auto");
         }}
         className="flex active:border-2  bg-gray-100 rounded-xl items-center justify-between p-3 mb-2"
       >
@@ -80,7 +91,9 @@ export default function ChooseVehicle({ setConfirmRidePanel }) {
             Afforadble,compartable
           </p>
         </div>
-        <h2 className="text-lg font-semibold">$105.30</h2>
+        <h2 className="text-lg font-semibold">
+          ₹{`${fare.auto == {} ? "loading.." : fare.auto}`}
+        </h2>
       </div>
     </>
   );

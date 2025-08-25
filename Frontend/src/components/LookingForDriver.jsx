@@ -1,6 +1,6 @@
 import React from "react";
 
-function LookingForDriver() {
+function LookingForDriver({ formData, fare, vehicleType }) {
   return (
     <div>
       <h3 className="text-2xl font-semibold mb-5">Looking for Driver</h3>
@@ -15,24 +15,20 @@ function LookingForDriver() {
             <i className="fa-solid fa-location-dot text-lg"></i>
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
-              <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
-              </p>
+              <p className="text-sm mt-1 text-gray-600">{formData.pickup}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 border-b-2">
             <i className="fa-solid fa-location-pin text-lg"></i>
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
-              <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
-              </p>
+              <p className="text-sm mt-1 text-gray-600">{formData.drop}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 ">
             <i className="fa-solid fa-wallet text-lg"></i>
             <div>
-              <h3 className="text-lg font-semibold">$192</h3>
+              <h3 className="text-lg font-semibold">₹{fare[vehicleType]}</h3>
               <p className="text-sm -mt-1 text-gray-600">cash cash</p>
             </div>
           </div>
