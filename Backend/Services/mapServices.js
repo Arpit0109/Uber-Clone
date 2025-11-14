@@ -1,4 +1,5 @@
 const axios = require("axios");
+const captainModel = require("../models/captainModel");
 
 async function calculateCordinate(address) {
   const apikey = process.env.GOOGLE_MAP_API;
@@ -86,8 +87,27 @@ async function AutoCompleteSuggestion(query) {
   }
 }
 
+async function getCaptainInRadius(ltd, lng, radius) {
+  if (!ltd || !lng || !radius) {
+    return { message: "Latitude, longitude, and radius are required" };
+  }
+  try {
+    const captains = await captainModel.find({
+      location: {
+        $geoWithin: {
+          $centerSphere: [[ltd, lng], radius / 6371], // radius in radians
+        },
+      },
+    });
+    return captains;
+  } catch (err) {
+    console.error("Error fetching captains:", err.message);
+  }
+}
+
 module.exports = {
   calculateDistanceTime,
   AutoCompleteSuggestion,
   calculateCordinate,
+  getCaptainInRadius,
 };

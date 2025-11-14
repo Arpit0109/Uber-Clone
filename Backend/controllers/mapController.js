@@ -4,6 +4,7 @@ const {
   AutoCompleteSuggestion,
   calculateCordinate,
 } = require("../Services/mapServices");
+const captainModel = require("../models/captainModel");
 
 exports.getCoordinate = async (req, res) => {
   const { address } = req.query;
@@ -61,3 +62,5 @@ exports.getAutoCompleteSuggestion = async (req, res) => {
     return res.status(500).json({ message: err.message });
   }
 };
+
+

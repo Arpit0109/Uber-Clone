@@ -48,12 +48,15 @@ const CaptainSchema = mongoose.Schema({
     },
   },
   location: {
-    lat: {
+    ltd: {
       type: Number,
     },
     lng: {
       type: Number,
     },
+  },
+  socketId: {
+    type: String,
   },
 });
 

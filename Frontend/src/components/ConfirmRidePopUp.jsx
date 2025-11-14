@@ -1,12 +1,40 @@
+import axios from "axios";
 import React, { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
-function ConfirmRidePopUp({ setConfirmridePopUpPanel, setRidePopUp }) {
+function ConfirmRidePopUp({
+  setConfirmridePopUpPanel,
+  setRidePopUp,
+  userData,
+}) {
   const [Otp, setOtp] = useState("");
-  const submithandle = (e) => {
+
+  const navigate = useNavigate();
+  const submithandle = async (e) => {
     e.preventDefault();
-    console.log(Otp);
-    setOtp("");
+
+    try {
+      const res = await axios.get(
+        `${import.meta.env.VITE_BACKEND_URL}/rides/start-ride`,
+        {
+          params: {
+            rideId: userData?._id,
+            otp: Otp,
+          },
+          withCredentials: true,
+        }
+      );
+      console.log(res);
+
+      console.log(res.status);
+      if (res.status === 201) {
+        setRidePopUp(false);
+        setConfirmridePopUpPanel(false);
+        navigate("/captain-riding", { state: { ride: userData } });
+      }
+    } catch (err) {
+      console.error(err);
+    }
   };
   return (
     <div>
@@ -18,9 +46,9 @@ function ConfirmRidePopUp({ setConfirmridePopUpPanel, setRidePopUp }) {
             src="https://static1.cbrimages.com/wordpress/wp-content/uploads/2020/02/obito-as-tobi.jpg"
             alt=""
           />
-          <h2 className="text-xl  font-medium">Arpit Patil</h2>
+          <h2 className="text-xl  font-medium">{`${userData?.userId?.FullName?.FirstName} ${userData?.userId?.FullName?.LastName}`}</h2>
         </div>
-        <h5 className="text-lg font-semibold">2.2k</h5>
+        <h5 className="text-lg font-semibold">{userData?.distance}</h5>
       </div>
 
       <div className="flex flex-col items-center justify-between gap-2">
@@ -29,9 +57,7 @@ function ConfirmRidePopUp({ setConfirmridePopUpPanel, setRidePopUp }) {
             <i className="fa-solid fa-location-dot text-lg"></i>
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
-              <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
-              </p>
+              <p className="text-sm mt-1 text-gray-600">{userData?.pickUp}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 border-b-2">
@@ -39,14 +65,14 @@ function ConfirmRidePopUp({ setConfirmridePopUpPanel, setRidePopUp }) {
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
               <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
+                {userData?.destination}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 ">
             <i className="fa-solid fa-wallet text-lg"></i>
             <div>
-              <h3 className="text-lg font-semibold">$192</h3>
+              <h3 className="text-lg font-semibold">₹{userData?.fare}</h3>
               <p className="text-sm mt-1 text-gray-600">cash cash</p>
             </div>
           </div>
@@ -67,12 +93,9 @@ function ConfirmRidePopUp({ setConfirmridePopUpPanel, setRidePopUp }) {
                 setOtp(e.target.value);
               }}
             />
-            <Link
-              to={"/captain-riding"}
-              className=" bg-green-600 flex justify-center  text-white font-semibold p-3 rounded-lg w-full mt-5"
-            >
+            <button className=" bg-green-600 flex justify-center  text-white font-semibold p-3 rounded-lg w-full mt-5">
               Confirm{" "}
-            </Link>
+            </button>
             <button
               onClick={() => {
                 setRidePopUp(false);

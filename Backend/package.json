@@ -21,6 +21,8 @@
     "mongoos": "^0.0.1-security",
     "mongoose": "^8.17.0",
     "mongoosh": "^0.0.7",
+    "passport": "^0.7.0",
+    "socket.io": "^4.8.1",
     "validator": "^13.15.15"
   }
 }

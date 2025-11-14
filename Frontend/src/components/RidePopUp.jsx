@@ -1,6 +1,11 @@
 import React from "react";
 
-function RidePopUp({ setRidePopUp, setConfirmridePopUpPanel }) {
+function RidePopUp({
+  setRidePopUp,
+  setConfirmridePopUpPanel,
+  userData,
+  confirmRide,
+}) {
   return (
     <div>
       <h3 className="text-2xl font-semibold mb-8">New Ride Available!</h3>
@@ -11,9 +16,9 @@ function RidePopUp({ setRidePopUp, setConfirmridePopUpPanel }) {
             src="https://static1.cbrimages.com/wordpress/wp-content/uploads/2020/02/obito-as-tobi.jpg"
             alt=""
           />
-          <h2 className="text-xl  font-medium">Arpit Patil</h2>
+          <h2 className="text-xl  font-medium">{`${userData?.userId?.FullName?.FirstName} ${userData?.userId?.FullName?.LastName}`}</h2>
         </div>
-        <h5 className="text-lg font-semibold">2.2k</h5>
+        <h5 className="text-lg font-semibold">{userData?.distance}</h5>
       </div>
 
       <div className="flex flex-col items-center justify-between gap-2">
@@ -22,9 +27,7 @@ function RidePopUp({ setRidePopUp, setConfirmridePopUpPanel }) {
             <i className="fa-solid fa-location-dot text-lg"></i>
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
-              <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
-              </p>
+              <p className="text-sm mt-1 text-gray-600">{userData?.pickUp}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 border-b-2">
@@ -32,14 +35,14 @@ function RidePopUp({ setRidePopUp, setConfirmridePopUpPanel }) {
             <div>
               <h3 className="text-lg font-semibold">562/11-A</h3>
               <p className="text-sm mt-1 text-gray-600">
-                Kankarniya Talab,Nagpur
+                {userData?.destination}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 ">
             <i className="fa-solid fa-wallet text-lg"></i>
             <div>
-              <h3 className="text-lg font-semibold">$192</h3>
+              <h3 className="text-lg font-semibold">₹{userData?.fare}</h3>
               <p className="text-sm mt-1 text-gray-600">cash cash</p>
             </div>
           </div>
@@ -48,6 +51,7 @@ function RidePopUp({ setRidePopUp, setConfirmridePopUpPanel }) {
           onClick={() => {
             setConfirmridePopUpPanel(true);
             setRidePopUp(false);
+            confirmRide();
           }}
           className=" block bg-green-600  text-white font-semibold p-2 rounded-full w-full"
         >

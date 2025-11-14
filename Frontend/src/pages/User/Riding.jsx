@@ -1,7 +1,20 @@
-import React from "react";
-import { Link } from "react-router";
+import React, { useContext } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { SocketContext } from "../../context/SocketContext";
 
 function Riding() {
+  const location = useLocation();
+  const { ride } = location.state || {};
+
+  const { sendMessage, receiveMessage } = useContext(SocketContext);
+  const navigate = useNavigate();
+
+  receiveMessage("ride-ended", () => {
+    console.log("Ride ended hitt");
+
+    navigate("/home");
+  });
+
   return (
     <div className="h-screen">
       <Link
@@ -26,9 +39,9 @@ function Riding() {
               alt=""
             />
             <div className=" text-right">
-              <h2 className="text-lg font-medium">Arpit</h2>
+              <h2 className="text-lg font-medium">{`${ride?.captainId?.FullName?.FirstName} ${ride?.captainId?.FullName?.LastName}`}</h2>
               <h4 className="text-xl font-semibold -mt-1 -mb-1">
-                MH04 TA 8767
+                {ride?.captainId?.vehicle?.plate}
               </h4>
               <p className="text-sm text-gray-600">Maruto suzuki Alto</p>
             </div>
@@ -39,14 +52,14 @@ function Riding() {
               <div>
                 <h3 className="text-lg font-semibold">562/11-A</h3>
                 <p className="text-sm -mt-1 text-gray-600">
-                  Kankarniya Talab,Nagpur
+                  {ride?.destination}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-5 p-3 ">
               <i className="fa-solid fa-wallet text-lg"></i>
               <div>
-                <h3 className="text-lg font-semibold ">$192</h3>
+                <h3 className="text-lg font-semibold ">$ {ride?.fare}</h3>
                 <p className="text-sm -mt-1 text-gray-600">cash cash</p>
               </div>
             </div>

@@ -35,14 +35,18 @@ async function IsLoggedIn(req, res, next) {
 }
 
 async function IsLoggedInCaptian(req, res, next) {
-  if (!req.cookies.token) {
-    return res.status(401).json({ message: "Unauthorize" });
+  if (!req.cookies.captainToken) {
+    return res.status(400).json({ message: "Unauthorize" });
   }
   try {
-    const decoded = jwt.verify(token, process.env.CAPTAIN_JWT_SECRET);
+    const decoded = jwt.verify(
+      req.cookies.captainToken,
+      process.env.CAPTAIN_JWT_SECRET
+    );
+
     let captian = await captainModel.findOne({ email: decoded.email });
     req.captian = captian;
-    return next();
+    next();
   } catch (err) {
     return res.status(401).json({ message: "Unauthorize" });
   }

@@ -25,7 +25,8 @@ const userSchema = mongoose.Schema({
     select: false,
     minlength: [5, "password must be at List 3 charcter long"],
   },
-  scoketId: {
+
+  socketId: {
     type: String,
   },
 });

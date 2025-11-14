@@ -9,8 +9,19 @@ import ChooseVehicle from "../../components/ChooseVehicle";
 import ConfirmVehicle from "../../components/ConfirmVehicle";
 import LookingForDriver from "../../components/LookingForDriver";
 import WeatinForDriver from "../../components/WeatinForDriver";
+import { SocketContext } from "../../context/SocketContext";
+import { useEffect } from "react";
+import { useNavigate } from "react-router";
+import LiveTracking from "../../components/LiveTracking";
 
 function Home2() {
+  const navigate = useNavigate();
+  const [PickUpSeggestion, setPickUpSeggestion] = useState([]);
+  const [destinationSuggestions, setdestinationSuggestions] = useState([]);
+  const [fare, setfare] = useState({});
+  const [vehicleType, setvehicleType] = useState(null);
+  const [ActiveFild, setActiveFild] = useState(null);
+
   const [panelOpen, setPanelOpen] = useState(false);
   const [vehiclePanel, setvehiclePanel] = useState(false);
   const [ConfirmRidePanel, setConfirmRidePanel] = useState(false);
@@ -20,11 +31,8 @@ function Home2() {
     pickup: "",
     drop: "",
   });
-  const [PickUpSeggestion, setPickUpSeggestion] = useState([]);
-  const [destinationSuggestions, setdestinationSuggestions] = useState([]);
-  const [fare, setfare] = useState({});
-  const [vehicleType, setvehicleType] = useState(null);
-  const [ActiveFild, setActiveFild] = useState(null);
+
+  const [ride, setride] = useState({});
 
   const vehiclePanelRef = useRef(null);
   const ConfirmRidePanelRef = useRef(null);
@@ -32,6 +40,42 @@ function Home2() {
   const WaitingForDriverRef = useRef(null);
   const panelRef = useRef(null);
   const closeRef = useRef(null);
+
+  const { sendMessage, receiveMessage } = useContext(SocketContext);
+  const [userid, setuserId] = useState(null);
+  useEffect(() => {
+    const userdata = async () => {
+      try {
+        const res = await axios.get(
+          `${import.meta.env.VITE_BACKEND_URL}/users/profile`,
+          { withCredentials: true }
+        );
+        setuserId(res.data.user._id);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    userdata();
+  }, []);
+
+  useEffect(() => {
+    if (userid) {
+      sendMessage("join", { userId: userid, userType: "user" });
+    }
+  }, [userid]);
+
+  receiveMessage("ride-confirmed", (data) => {
+    console.log("Ride confirmed:", data);
+    setVehicleFound(false);
+    setWaitingForDriver(true);
+    setride(data);
+  });
+
+  receiveMessage("ride-started", (data) => {
+    console.log("Ride started:", data);
+    setWaitingForDriver(false);
+    navigate("/riding", { state: { ride: data } });
+  });
 
   useGSAP(() => {
     if (panelOpen) {
@@ -80,7 +124,7 @@ function Home2() {
   useGSAP(() => {
     if (VehicleFound) {
       gsap.to(vehicleFoundRef.current, {
-        y: 0,
+        y: "0%",
       });
     } else {
       gsap.to(vehicleFoundRef.current, {
@@ -191,12 +235,13 @@ function Home2() {
         src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Uber_logo_2018.png"
         alt=""
       />
-      <div>
-        <img
+      <div className=" h-screen w-full">
+        {/* <img
           className="w-full h-screen object-cover"
           src="https://miro.medium.com/v2/resize:fit:1400/0*gwMx05pqII5hbfmX.gif"
           alt=""
-        />
+        /> */}
+        <LiveTracking />
       </div>
       <div className="h-screen absolute top-0 flex flex-col justify-end">
         <div className="p-5 bg-white h-[35%] relative">
@@ -313,7 +358,7 @@ function Home2() {
           ref={WaitingForDriverRef}
           className=" fixed bottom-0 z-10 bg-white w-full px-3 py-6 translate-y-full"
         >
-          <WeatinForDriver />
+          <WeatinForDriver ride={ride} />
         </div>
       </div>
     </div>

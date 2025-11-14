@@ -19,8 +19,6 @@ function LocationSearchpanel({
           <div
             onClick={(e) => {
               e.stopPropagation();
-              // setvehiclePanel(true);
-              // setPanelOpen(false);
               if (destinationSuggestions.length) {
                 setformData((prev) => ({
                   ...prev,

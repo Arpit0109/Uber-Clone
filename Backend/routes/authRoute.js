@@ -3,9 +3,66 @@ const router = express.Router();
 
 const userModel = require("../models/userModel");
 const validator = require("validator");
+const passport = require("passport");
 
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { IsLoggedIn } = require("../middleware/IsLoggedIn");
+
+router.get(
+  "/auth/google",
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
+    // prompt: "select_account",
+  })
+);
+router.get(
+  "/auth/google/callback",
+  passport.authenticate("google", { failureRedirect: "/" }),
+  function (req, res) {
+    res.redirect("/profile");
+  }
+);
+router.get("/auth/google/switch", (req, res, next) => {
+  req.logout(function (err) {
+    if (err) return next(err);
+    req.session.destroy(() => {
+      res.redirect("/auth/google/select");
+    });
+  });
+});
+
+router.get(
+  "/auth/google/select",
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
+    prompt: "select_account",
+  })
+);
+
+router.get("/set-password", IsLoggedIn, (req, res) => {
+  let error = req.flash("error");
+
+  res.render("setPassword", { footer: false, user: req.user, error });
+});
+
+// router.post("/set-password", IsLoggedIn, async (req, res) => {
+//   const { newPassword, confirmPassword } = req.body;
+//   const user = req.user;
+
+//   if (newPassword !== confirmPassword) {
+//     req.flash("error", "❌ Passwords do not match");
+//     res.redirect("/set-password");
+//   }
+
+//   try {
+//     await user.setPassword(newPassword);
+//     await user.save();
+//     res.redirect("/profile");
+//   } catch (err) {
+//     res.send("❌ Error setting password: " + err.message);
+//   }
+// });
 
 router.post("/register", async (req, res) => {
   try {

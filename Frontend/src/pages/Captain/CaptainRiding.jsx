@@ -1,12 +1,15 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import React, { useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import FinishRIde from "../../components/FinishRIde";
 
 function CaptainRiding() {
   const [finshRide, setFinishRide] = useState(false);
   const finishRideRef = useRef(null);
+
+  const location = useLocation();
+  const { ride } = location.state || {};
 
   useGSAP(() => {
     if (finshRide) {
@@ -54,7 +57,7 @@ function CaptainRiding() {
         ref={finishRideRef}
         className=" fixed bottom-0 z-10 bg-white w-full px-3 py-6 translate-y-full "
       >
-        <FinishRIde />
+        <FinishRIde ride={ride} />
       </div>
     </div>
   );

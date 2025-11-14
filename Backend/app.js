@@ -8,7 +8,8 @@ const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const mapRouter = require("./routes/mapRouter");
 const rideRouter = require("./routes/rideRouter");
-
+const CaptainDataRouter = require("./routes/capainRoute");
+const { initializeSocket } = require("./socket");
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -26,9 +27,12 @@ const port = process.env.PORT || 3000;
 app.use("/auth", authRoute);
 app.use("/users", userRouter);
 app.use("/captian", captianRouter);
+app.use("/captianData", CaptainDataRouter);
 app.use("/map", mapRouter);
 app.use("/rides", rideRouter);
 
-app.listen(port, () => {
-  console.log(`Server Running on Port http://localhost:${port}`);
-});
+const server = app.listen(port, () =>
+  console.log(`🚀 Server running at http://localhost:${port}`)
+);
+
+initializeSocket(server);

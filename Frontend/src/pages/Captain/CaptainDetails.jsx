@@ -1,6 +1,6 @@
 import React from "react";
 
-function CaptainDetails() {
+function CaptainDetails({ CaptainData }) {
   return (
     <>
       <div className="flex items-center justify-between mb-8">
@@ -10,7 +10,10 @@ function CaptainDetails() {
             src="https://static1.cbrimages.com/wordpress/wp-content/uploads/2020/02/obito-as-tobi.jpg"
             alt=""
           />
-          <h4 className="text-lg font-medium"> Arpit Patil</h4>
+          <h4 className="text-lg font-medium">
+            {" "}
+            {CaptainData.FirstName} {CaptainData.LastName}
+          </h4>
         </div>
         <div>
           <h4 className="text-xl font-semibold">$295.90</h4>
